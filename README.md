@@ -16,6 +16,7 @@ a layered Spring Boot API rather than a large application.
 | Build | Maven |
 | Database | H2, in memory, recreated on every start |
 | Tests | JUnit 5, Spring Boot Test, MockMvc |
+| Docs | springdoc-openapi 2.10.1, Swagger UI |
 
 ## Project structure
 
@@ -81,6 +82,14 @@ What they cover:
 | Write | create returns 201 with a `Location` header, update replaces the fields, delete returns 204 |
 | Validation | blank vessel name and malformed IMO number return 400 with field errors, `etd` before `eta` is rejected |
 | Conflicts | duplicate IMO number returns 409, unknown `status` query value returns 400 instead of 500 |
+
+## Explore the API in the browser
+
+With the app running, open <http://localhost:8080/swagger-ui.html>. Every endpoint is listed with
+its parameters, its request body and the errors it can return, and **Try it out** sends a real
+request to the running app, so you can create a visit and see it appear in the list without
+writing any curl. The generated OpenAPI document itself is at
+<http://localhost:8080/v3/api-docs>.
 
 ## Endpoints
 

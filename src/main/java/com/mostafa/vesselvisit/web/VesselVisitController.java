@@ -4,6 +4,13 @@ import com.mostafa.vesselvisit.domain.VisitStatus;
 import com.mostafa.vesselvisit.dto.VesselVisitRequest;
 import com.mostafa.vesselvisit.dto.VesselVisitResponse;
 import com.mostafa.vesselvisit.service.VesselVisitService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +31,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/vessel-visits")
+@Tag(name = "Vessel Visits", description = "Book, read, update and delete vessel visits for a berth.")
 public class VesselVisitController {
 
     private final VesselVisitService service;
@@ -32,18 +40,35 @@ public class VesselVisitController {
         this.service = service;
     }
 
-    /** Optional ?status=SCHEDULED filter; without it every visit is returned, earliest ETA first. */
     @GetMapping
-    public List<VesselVisitResponse> list(@RequestParam(name = "status", required = false) VisitStatus status) {
+    @Operation(summary = "List vessel visits",
+            description = "Returns every visit, earliest ETA first, or only the visits in one status.")
+    @ApiResponse(responseCode = "400", description = "The status value is not one of the four visit statuses",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public List<VesselVisitResponse> list(
+            @Parameter(description = "Optional status filter; omit it to get every visit", example = "ARRIVED")
+            @RequestParam(name = "status", required = false) VisitStatus status) {
         return service.findAll(status);
     }
 
     @GetMapping("/{id}")
-    public VesselVisitResponse get(@PathVariable Long id) {
+    @Operation(summary = "Read one vessel visit by id")
+    @ApiResponse(responseCode = "404", description = "No visit exists with that id",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public VesselVisitResponse get(
+            @Parameter(description = "Id of the visit", example = "1") @PathVariable Long id) {
         return service.findById(id);
     }
 
     @PostMapping
+    @Operation(summary = "Create a vessel visit",
+            description = "The IMO number must be unique across visits and etd must be after eta.")
+    @ApiResponse(responseCode = "201", description = "Visit created; Location holds the URL of the new visit",
+            headers = @Header(name = "Location", description = "URL of the created visit"))
+    @ApiResponse(responseCode = "400", description = "Validation failed; fieldErrors names each bad field",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "409", description = "A visit already exists for that IMO number",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
     public ResponseEntity<VesselVisitResponse> create(@Valid @RequestBody VesselVisitRequest request) {
         VesselVisitResponse created = service.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -54,13 +79,28 @@ public class VesselVisitController {
     }
 
     @PutMapping("/{id}")
-    public VesselVisitResponse update(@PathVariable Long id, @Valid @RequestBody VesselVisitRequest request) {
+    @Operation(summary = "Replace a vessel visit",
+            description = "Every field is replaced, so send the whole visit. The IMO number may stay as it is.")
+    @ApiResponse(responseCode = "404", description = "No visit exists with that id",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "400", description = "Validation failed; fieldErrors names each bad field",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    @ApiResponse(responseCode = "409", description = "Another visit already uses that IMO number",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public VesselVisitResponse update(
+            @Parameter(description = "Id of the visit", example = "2") @PathVariable Long id,
+            @Valid @RequestBody VesselVisitRequest request) {
         return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    @Operation(summary = "Delete a vessel visit", description = "Returns 204 with no body when the visit is gone.")
+    @ApiResponse(responseCode = "204", description = "Visit deleted")
+    @ApiResponse(responseCode = "404", description = "No visit exists with that id",
+            content = @Content(schema = @Schema(implementation = ApiError.class)))
+    public void delete(
+            @Parameter(description = "Id of the visit", example = "4") @PathVariable Long id) {
         service.delete(id);
     }
 }

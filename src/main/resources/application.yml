@@ -22,3 +22,21 @@ server:
   port: 8080
   error:
     include-message: always
+
+# Generated OpenAPI document and the Swagger UI page that renders it.
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+
+# Header of the generated docs. Read by OpenApiConfig, so the wording can change
+# without touching Java code.
+app:
+  openapi:
+    title: Vessel Visit API
+    description: Berth scheduling for a port terminal - vessel visits, their ETA and ETD, and the visit status.
+    version: 1.0.0
