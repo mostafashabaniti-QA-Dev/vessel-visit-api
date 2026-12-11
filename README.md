@@ -16,7 +16,7 @@ a layered Spring Boot API rather than a large application.
 | Build | Maven |
 | Database | H2, in memory, recreated on every start |
 | Tests | JUnit 5, Spring Boot Test, MockMvc |
-| Docs | springdoc-openapi 2.10.1, Swagger UI |
+| Docs | springdoc-openapi 2.6.0, Swagger UI |
 
 ## Project structure
 
