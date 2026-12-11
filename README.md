@@ -7,6 +7,10 @@ It is a single Spring Boot service with one entity, full CRUD, a status filter, 
 a global exception handler and an in-memory H2 database. Built as a compact, readable example of
 a layered Spring Boot API rather than a large application.
 
+![The API driven from Swagger UI](docs/preview.gif)
+
+**[Full demo (MP4)](docs/demo.mp4)**
+
 ## Stack
 
 | Layer | Choice |
